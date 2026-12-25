@@ -40,9 +40,11 @@ export function Navbar() {
         {/* Zone 1: Brand Wordmark + Animated Serpent Mark */}
         <a
           href="#"
-          className="font-display flex items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#121118] dark:text-[#F0EFEA] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D4EA6] rounded"
+          className="group/brand font-display flex items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#121118] dark:text-[#F0EFEA] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D4EA6] rounded"
         >
-          <AnimatedSerpentLogo className="h-5 w-5 sm:h-6 sm:w-6 text-[#6D4EA6] dark:text-[#B39AE3]" />
+          <span className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#6D4EA6]/10 dark:bg-[#B39AE3]/12 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:scale-110 group-hover/brand:bg-[#6D4EA6]/18 dark:group-hover/brand:bg-[#B39AE3]/20">
+            <AnimatedSerpentLogo className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-[#6D4EA6] dark:text-[#B39AE3] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/brand:rotate-12" />
+          </span>
           <span>{STUDIO_CONTACT.brandName}</span>
         </a>
 

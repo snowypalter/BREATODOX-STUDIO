@@ -1,8 +1,35 @@
 import { ArrowRight } from 'lucide-react';
+import { type MouseEvent, useState } from 'react';
 import { CARTOON_ASSETS, STUDIO_CONTACT } from '../data/studioData';
 import { AnimatedSerpentLogo } from './AnimatedSerpentLogo';
 
+const FLOATING_MOTES = [
+  { top: '12%', left: '14%', size: 'h-2.5 w-2.5', color: 'bg-[#B39AE3]', anim: 'animate-particle-a', delay: '0s' },
+  { top: '20%', right: '11%', size: 'h-2 w-2', color: 'bg-[#6D4EA6] dark:bg-[#B39AE3]', anim: 'animate-particle-b', delay: '0.8s' },
+  { top: '48%', left: '6%', size: 'h-1.5 w-1.5', color: 'bg-[#6D4EA6] dark:bg-[#B39AE3]', anim: 'animate-particle-b', delay: '1.6s' },
+  { top: '56%', right: '7%', size: 'h-3 w-3', color: 'bg-[#B39AE3]/80', anim: 'animate-particle-a', delay: '0.4s' },
+  { bottom: '18%', left: '16%', size: 'h-2 w-2', color: 'bg-[#B39AE3]', anim: 'animate-particle-a', delay: '1.2s' },
+  { bottom: '14%', right: '16%', size: 'h-2 w-2', color: 'bg-[#6D4EA6] dark:bg-[#B39AE3]', anim: 'animate-particle-b', delay: '2.1s' },
+] as const;
+
 export function Hero() {
+  const [tilt, setTilt] = useState({ x: 0, y: 0, hovered: false });
+
+  const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      x: Number((-relY * 8).toFixed(2)),
+      y: Number((relX * 8).toFixed(2)),
+      hovered: true,
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setTilt({ x: 0, y: 0, hovered: false });
+  };
+
   return (
     <section className="relative overflow-hidden border-b border-[rgba(18,17,24,0.12)] dark:border-[rgba(240,239,234,0.14)] bg-[#F0EFEA] dark:bg-[#0C0C10] transition-colors">
       {/* Subtle Ambient Purple/Lavender Atmospheric Aura */}
@@ -45,28 +72,91 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Frameless Animated Cartoon Character Cutout + Kinetic Serpent Emblem */}
+          {/* Right Column: Interactive Frameless Cartoon Character Cutout + Floating Motes + Serpent Crest */}
           <div className="relative flex items-center justify-center lg:col-span-6">
-            <div className="relative flex w-full max-w-[480px] items-center justify-center py-2">
-              {/* Soft Radial Backdrop Glow (No box or border frame) */}
+            <div
+              data-testid="hero-avatar-stage"
+              onMouseMove={handlePointerMove}
+              onMouseLeave={handlePointerLeave}
+              className="group relative flex w-full max-w-[490px] items-center justify-center py-3 cursor-default"
+            >
+              {/* Soft Breathing Radial Backdrop Glow (No card frame) */}
               <div
-                className="pointer-events-none absolute inset-6 rounded-full bg-radial from-[#B39AE3]/35 via-[#6D4EA6]/10 to-transparent dark:from-[#6D4EA6]/35 dark:via-[#B39AE3]/10 blur-2xl"
+                className={`pointer-events-none absolute inset-6 rounded-full bg-radial from-[#B39AE3]/40 via-[#6D4EA6]/12 to-transparent dark:from-[#6D4EA6]/40 dark:via-[#B39AE3]/12 blur-2xl animate-aura-pulse transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  tilt.hovered ? 'scale-110' : 'scale-100'
+                }`}
                 aria-hidden="true"
               />
 
-              {/* Animated Pharmacy Serpent & Orbital Ring Emblem Behind Character */}
-              <AnimatedSerpentLogo
-                size="lg"
-                className="pointer-events-none absolute inset-0 m-auto h-[92%] w-[92%] text-[#6D4EA6] dark:text-[#B39AE3]"
-              />
+              {/* Animated Floating Particle Motes */}
+              <div
+                className="pointer-events-none absolute inset-0 z-20"
+                style={{
+                  transform: `translate3d(${tilt.y * 1.4}px, ${-tilt.x * 1.4}px, 0)`,
+                  transition: 'transform 350ms cubic-bezier(0.16, 1, 0.3, 1)',
+                }}
+                aria-hidden="true"
+              >
+                {FLOATING_MOTES.map((mote, index) => (
+                  <span
+                    key={index}
+                    style={{
+                      top: 'top' in mote ? mote.top : undefined,
+                      bottom: 'bottom' in mote ? mote.bottom : undefined,
+                      left: 'left' in mote ? mote.left : undefined,
+                      right: 'right' in mote ? mote.right : undefined,
+                      animationDelay: mote.delay,
+                    }}
+                    className={`absolute rounded-full ${mote.size} ${mote.color} ${mote.anim} blur-[0.4px] transition-opacity duration-300`}
+                  />
+                ))}
+                {/* Subtle Plus/Star Spark Motes */}
+                <svg
+                  viewBox="0 0 16 16"
+                  className="animate-particle-b absolute top-[30%] left-[12%] h-3.5 w-3.5 text-[#6D4EA6] dark:text-[#B39AE3]"
+                  style={{ animationDelay: '0.5s' }}
+                  fill="currentColor"
+                >
+                  <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4Z" />
+                </svg>
+                <svg
+                  viewBox="0 0 16 16"
+                  className="animate-particle-a absolute top-[26%] right-[16%] h-3 w-3 text-[#B39AE3]"
+                  style={{ animationDelay: '1.7s' }}
+                  fill="currentColor"
+                >
+                  <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4Z" />
+                </svg>
+              </div>
 
-              {/* Frameless Cartoon Character Cutout (Zero Border, Zero Card Box) */}
-              <img
-                src={CARTOON_ASSETS.heroCutout}
-                alt="Illustrated cartoon character of Nur Abdullah Kholiq in a clinical pharmacist coat and glasses"
-                referrerPolicy="no-referrer"
-                className="relative z-10 w-full max-w-[430px] object-contain animate-float-slow drop-shadow-[0_24px_38px_rgba(109,78,166,0.26)] dark:drop-shadow-[0_24px_42px_rgba(179,154,227,0.24)] select-none"
-              />
+              {/* Animated Pharmacy Serpent & Orbital Ring Emblem Behind Character (counter-parallax) */}
+              <div
+                className="pointer-events-none absolute inset-0 m-auto flex h-[95%] w-[95%] items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{
+                  transform: `translate3d(${-tilt.y * 0.9}px, ${tilt.x * 0.9}px, 0) scale(${tilt.hovered ? 1.05 : 1})`,
+                }}
+                aria-hidden="true"
+              >
+                <AnimatedSerpentLogo
+                  size="lg"
+                  className="h-full w-full text-[#6D4EA6] dark:text-[#B39AE3] opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                />
+              </div>
+
+              {/* Frameless Cartoon Character Cutout with 3D Hover Tilt & Smooth Lift */}
+              <div
+                className="relative z-10 flex w-full justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{
+                  transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${tilt.hovered ? -8 : 0}px) scale(${tilt.hovered ? 1.035 : 1})`,
+                }}
+              >
+                <img
+                  src={CARTOON_ASSETS.heroCutout}
+                  alt="Illustrated cartoon character of Nur Abdullah Kholiq in a clinical pharmacist coat and glasses"
+                  referrerPolicy="no-referrer"
+                  className="w-full max-w-[430px] object-contain animate-float-slow drop-shadow-[0_24px_38px_rgba(109,78,166,0.26)] group-hover:drop-shadow-[0_32px_48px_rgba(109,78,166,0.38)] dark:drop-shadow-[0_24px_42px_rgba(179,154,227,0.24)] dark:group-hover:drop-shadow-[0_32px_52px_rgba(179,154,227,0.38)] transition-all duration-500 select-none"
+                />
+              </div>
             </div>
           </div>
         </div>
